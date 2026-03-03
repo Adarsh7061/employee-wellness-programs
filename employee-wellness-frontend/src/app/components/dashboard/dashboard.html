@@ -1,0 +1,66 @@
+<div class="container">
+  <div class="page-header">
+    <h1>Dashboard</h1>
+    <p>Manage your wellness journey</p>
+  </div>
+
+  @if (loading) {
+    <div class="card" style="text-align:center; padding: 3rem;">
+      <p class="muted">Loading your dashboard...</p>
+    </div>
+  } @else if (error) {
+    <div class="alert alert-error">{{ error }}</div>
+  } @else {
+    <div class="grid">
+      <div class="card quick-actions">
+        <h2>Quick Actions</h2>
+        <div class="actions">
+          <a routerLink="/programs" class="action-btn">
+            <span class="icon">📚</span><span>Browse Programs</span>
+          </a>
+          <a routerLink="/my-enrollments" class="action-btn">
+            <span class="icon">✅</span><span>My Enrollments</span>
+          </a>
+          <a routerLink="/assessments" class="action-btn">
+            <span class="icon">📊</span><span>Wellness Assessment</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Recent Enrollments</h2>
+        @if (enrollments.length === 0) {
+          <p class="muted">No enrollments yet. <a routerLink="/programs">Browse programs</a></p>
+        } @else {
+          <ul class="enrollment-list">
+            @for (e of enrollments.slice(0, 5); track e._id) {
+              <li>
+                <a [routerLink]="['/programs', e.program?._id]">{{ e.program?.title }}</a>
+                <span class="badge" [ngClass]="getProgramTypeClass(e.program?.type || '')">{{ e.program?.type }}</span>
+                <span class="progress">{{ e.progressPercentage }}%</span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="card">
+        <h2>Assessment History</h2>
+        @if (assessments.length === 0) {
+          <p class="muted">No assessments yet. <a routerLink="/assessments">Take one now</a></p>
+        } @else {
+          <ul class="assessment-list">
+            @for (a of assessments.slice(0, 3); track a._id) {
+              <li>
+                <span>Physical: {{ a.physicalHealthScore }}/10</span>
+                <span>Mental: {{ a.mentalHealthScore }}/10</span>
+                <span>Stress: {{ a.stressLevel }}/10</span>
+                <span class="date">{{ a.createdAt | date:'short' }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,47 @@
+<div class="container">
+  <div class="page-header">
+    <h1>My Enrollments</h1>
+    <p>Track your wellness program progress</p>
+  </div>
+
+  @if (error) { <div class="alert alert-error">{{ error }}</div> }
+  @if (successMsg) { <div class="alert alert-success">{{ successMsg }}</div> }
+
+  @if (loading) {
+    <div class="card" style="text-align:center; padding:3rem"><p>Loading enrollments...</p></div>
+  } @else if (enrollments.length === 0) {
+    <div class="card empty">
+      <p>No enrollments yet. <a routerLink="/programs">Browse programs</a> to get started.</p>
+    </div>
+  } @else {
+    <div class="enrollment-list">
+      @for (e of enrollments; track e._id) {
+        <div class="card enrollment-card">
+          <div class="card-header">
+            <a [routerLink]="['/programs', e.program?._id]"><h3>{{ e.program?.title }}</h3></a>
+            <span class="badge" [ngClass]="getTypeClass(e.program?.type || '')">{{ e.program?.type }}</span>
+            <span class="status" [class.completed]="e.status === 'completed'">{{ e.status }}</span>
+          </div>
+          <div class="progress-section">
+            <label>Progress: {{ e.progressPercentage }}%</label>
+            <input
+              type="range" min="0" max="100"
+              [value]="e.progressPercentage"
+              (change)="onProgressChange(e, $event)"
+              [disabled]="updatingId === e._id || e.status === 'completed'"
+            />
+          </div>
+          <div class="actions">
+            @if (e.status !== 'completed') {
+              <button class="btn btn-primary btn-sm" (click)="markComplete(e)" [disabled]="updatingId === e._id">
+                {{ updatingId === e._id ? 'Saving...' : 'Mark Complete' }}
+              </button>
+            }
+            <a [routerLink]="['/programs', e.program?._id]" class="btn btn-outline btn-sm">View Program</a>
+            <button class="btn btn-secondary btn-sm" (click)="unenroll(e)" [disabled]="updatingId === e._id">Unenroll</button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,25 @@
+<header class="header">
+  <div class="container header-inner">
+    <a routerLink="/dashboard" class="logo">
+      <span class="logo-icon">◇</span>
+      <span>Wellness Hub</span>
+    </a>
+    <nav class="nav">
+      <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
+      <a routerLink="/programs" routerLinkActive="active">Programs</a>
+      <a routerLink="/my-enrollments" routerLinkActive="active">My Enrollments</a>
+      <a routerLink="/assessments" routerLinkActive="active">Assessments</a>
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin/programs/create" routerLinkActive="active">Create Program</a>
+      }
+    </nav>
+    <div class="user-menu">
+      <span class="user-name">{{ auth.user()?.name }}</span>
+      <span class="user-role">{{ auth.user()?.role }}</span>
+      <button class="btn btn-secondary" (click)="auth.logout()">Logout</button>
+    </div>
+  </div>
+</header>
+<main class="main">
+  <router-outlet />
+</main>

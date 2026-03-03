@@ -1,0 +1,68 @@
+<div class="container">
+  <div class="page-header">
+    <h1>Wellness Assessment</h1>
+    <p>Track your physical, mental health and stress levels over time</p>
+    @if (!showForm) {
+      <button class="btn btn-primary" (click)="showForm = true">Take New Assessment</button>
+    }
+  </div>
+
+  @if (successMsg) { <div class="alert alert-success">{{ successMsg }}</div> }
+
+  @if (showForm) {
+    <div class="card form-card">
+      <h2>New Assessment</h2>
+      @if (error) { <div class="alert alert-error">{{ error }}</div> }
+      <form (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label>Physical Health (1–10): <strong>{{ physicalHealthScore }}</strong></label>
+          <input type="range" min="1" max="10" [(ngModel)]="physicalHealthScore" name="physicalHealthScore" />
+        </div>
+        <div class="form-group">
+          <label>Mental Health (1–10): <strong>{{ mentalHealthScore }}</strong></label>
+          <input type="range" min="1" max="10" [(ngModel)]="mentalHealthScore" name="mentalHealthScore" />
+        </div>
+        <div class="form-group">
+          <label>Stress Level (1=low, 10=high): <strong>{{ stressLevel }}</strong></label>
+          <input type="range" min="1" max="10" [(ngModel)]="stressLevel" name="stressLevel" />
+        </div>
+        <div class="form-group">
+          <label>Notes (optional)</label>
+          <textarea [(ngModel)]="notes" name="notes" placeholder="Any additional notes..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="submitting">
+            {{ submitting ? 'Saving...' : 'Save Assessment' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="showForm = false; resetForm()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <div class="history-section">
+    <h2>Assessment History</h2>
+    @if (loading) {
+      <div class="card empty"><p>Loading assessments...</p></div>
+    } @else if (!showForm && error) {
+      <div class="alert alert-error">{{ error }}</div>
+    } @else if (assessments.length === 0) {
+      <div class="card empty"><p>No assessments yet. Take your first wellness assessment above.</p></div>
+    } @else {
+      <div class="assessment-grid">
+        @for (a of assessments; track a._id) {
+          <div class="card assessment-card">
+            <div class="score-badge">{{ getOverallScore(a) }}</div>
+            <div class="scores">
+              <span>Physical: {{ a.physicalHealthScore }}/10</span>
+              <span>Mental: {{ a.mentalHealthScore }}/10</span>
+              <span>Stress: {{ a.stressLevel }}/10</span>
+            </div>
+            @if (a.notes) { <p class="notes">{{ a.notes }}</p> }
+            <span class="date">{{ a.createdAt | date:'medium' }}</span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

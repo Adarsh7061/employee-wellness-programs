@@ -1,0 +1,67 @@
+<div class="container">
+  @if (loading) {
+    <div class="card" style="text-align:center; padding:3rem"><p>Loading program...</p></div>
+  } @else if (error) {
+    <div class="card">
+      <p class="error">{{ error }}</p>
+      <a routerLink="/programs" class="btn btn-primary">Back to Programs</a>
+    </div>
+  } @else if (program) {
+    <a routerLink="/programs" class="back-link">← Back to Programs</a>
+    <div class="program-header card">
+      <span class="badge" [ngClass]="getTypeClass(program.type)">{{ program.type }}</span>
+      <h1>{{ program.title }}</h1>
+      <p class="description">{{ program.description }}</p>
+      <div class="meta">
+        <span>Start: {{ formatDate(program.startDate) }}</span>
+        <span>End: {{ formatDate(program.endDate) }}</span>
+        @if (program.averageRating) {
+          <span class="rating">★ {{ program.averageRating }} ({{ program.totalReviews }} reviews)</span>
+        }
+      </div>
+
+      @if (enrollSuccess) {
+        <div class="alert alert-success" style="margin-top:1rem">{{ enrollSuccess }}</div>
+      }
+      @if (enrollError) {
+        <div class="alert alert-error" style="margin-top:1rem">{{ enrollError }}</div>
+      }
+
+      @if (!enrollment) {
+        <button class="btn btn-primary" (click)="enroll()" [disabled]="enrolling" style="margin-top:1rem">
+          {{ enrolling ? 'Enrolling...' : 'Enroll Now' }}
+        </button>
+      } @else {
+        <div class="enrolled-badge" style="margin-top:1rem">
+          <span class="status">✓ Enrolled</span>
+          <span>Progress: {{ enrollment.progressPercentage }}%</span>
+          <span [class.completed]="enrollment.status === 'completed'" style="text-transform:capitalize">{{ enrollment.status }}</span>
+        </div>
+      }
+    </div>
+
+    @if (enrollment) {
+      <div class="card feedback-section">
+        <h2>Leave Feedback</h2>
+        <app-feedback-form [programId]="program._id!" (submitted)="reloadProgram()" />
+      </div>
+    }
+
+    @if (program.feedbacks && program.feedbacks.length > 0) {
+      <div class="card reviews-section">
+        <h2>Reviews ({{ program.totalReviews }})</h2>
+        <ul class="reviews-list">
+          @for (f of program.feedbacks; track f._id) {
+            <li>
+              <div class="review-header">
+                <span class="user">{{ f.user?.name }}</span>
+                <span class="stars">★ {{ f.rating }}/5</span>
+              </div>
+              @if (f.comment) { <p class="comment">{{ f.comment }}</p> }
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  }
+</div>

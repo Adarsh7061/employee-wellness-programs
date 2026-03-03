@@ -1,0 +1,21 @@
+.back-link {
+  display: inline-block;
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+
+.page-header {
+  margin-bottom: 1.5rem;
+  h1 { font-size: 1.75rem; margin-bottom: 0.25rem; }
+  p { color: var(--color-text-muted); }
+}
+
+.form-card {
+  max-width: 600px;
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  button { margin-top: 0.5rem; }
+}
